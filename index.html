@@ -73,6 +73,7 @@ html,body{overflow:auto;height:auto}
 .mk3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%}
 .kn{grid-template-columns:repeat(3,1fr)}.k{width:31px;height:31px}.k:after{height:9px;transform-origin:50% 13.5px}.kw{font-size:8px}.ch{flex:1 0 120px}
 .rl{width:100%;font-size:9px;padding:8px 2px;border-radius:4px;border:1px solid #ffffff30;background:#1b2040;color:#fff;font-weight:800}.rl.on{background:linear-gradient(#7c3cff,#3c1b9a);border-color:var(--c)}
+.ch,.pn{box-shadow:none}
 </style></head><body><div class="app">
 <div class="top">
  <div class="pn"><div class="ttl">♫ MI BIBLIOTECA</div><div id="lib"></div></div>
@@ -97,7 +98,7 @@ html,body{overflow:auto;height:auto}
 </div>
 <div class="pn" id="eqp" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><b style="color:#7fe9ff">EQ 4 BANDAS · canal:</b><select id="eqc" style="background:#12162f;color:#fff;border:1px solid #5560b8;border-radius:8px;padding:9px"></select><div class="kw"><div class="k" id="k-f0"></div><b></b><span>Graves Hz</span></div><div class="kw"><div class="k" id="k-f1"></div><b></b><span>Cuerpo Hz</span></div><div class="kw"><div class="k" id="k-f2"></div><b></b><span>Presen. Hz</span></div><div class="kw"><div class="k" id="k-f3"></div><b></b><span>Aire Hz</span></div></div>
 <div class="bar"><input id="fi" type="file" accept="audio/*" multiple hidden>
- <button id="op">📂 Abrir archivos</button><button id="rs">⏮ Inicio</button><button id="sv">💾 Guardar mezcla</button><button id="pr" class="go">✨ Presets</button><button id="nt">⚙ Neutro</button><button id="ar">🎯 Acomodar espacio</button><button id="mc">🎙 MIC</button><button id="rc" class="rec">● GRABAR MI MEZCLA</button><span id="tk" class="hidden" style="display:contents"><b id="tkt" style="color:#ff8aa0"></b><button id="tkp">▶ Escuchar toma</button><button id="tks" class="go">💾 Guardar toma</button><button id="tkd">🗑 Descartar</button></span><button id="zm">🔍 −</button><button id="zp">🔍 ＋</button>
+ <button id="op">📂 Abrir archivos</button><button id="rs">⏮ Inicio</button><button id="sv">💾 Guardar mezcla</button><button id="pr" class="go">✨ Presets</button><button id="nt">⚙ Neutro</button><button id="ar">🎯 Acomodar espacio</button><button id="mc">🎙 MIC</button><button id="rc" class="rec">● GRABAR MI MEZCLA</button><span id="tk" class="hidden" style="display:contents"><b id="tkt" style="color:#ff8aa0"></b><button id="tkp">▶ Escuchar toma</button><button id="tks" class="go">💾 Guardar toma</button><button id="tkd">🗑 Descartar</button></span><button id="zm">🔍 −</button><button id="zp">🔍 ＋</button><button id="lt">⚡ Ligero</button>
  <button id="ex" class="go">⬇ Exportar WAV</button>
  <select id="q"><option value="24-48">24 bit · 48 kHz</option><option value="24-96">24 bit · 96 kHz (máx. 4 min)</option><option value="32-48">32 bit float · 48 kHz</option></select><span class="wh">I-A-M</span></div>
 <div id="st">Abre tus stems: se asignan solos por nombre (voz, batería, bajo…). También puedes tocar el nombre de un canal.</div>
@@ -121,17 +122,17 @@ let ctx,L,pos=0,startAt=0,playing=0,loop=0,tgt=null;
 const say=t=>{$('#st').textContent=t;const e=$('#ts');e.textContent=t;e.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>e.style.opacity=0,5000)},dur=()=>Math.max(0,...S.map(s=>s.buf?s.buf.duration+s.off:0));
 const db=p=>p<.01?0:Math.pow(10,(p>=.75?(p-.75)*24:-60*(.75-p)/.75)/20);
 const fmt=s=>String(s/60|0).padStart(2,'0')+':'+(s%60).toFixed(1).padStart(4,'0');
-const apply=()=>{if(L)L.apply()};
-function ir(c,sec,pw){const n=c.sampleRate*sec|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,pw)}return b}
+let apq=0;const apply=()=>{if(apq)return;apq=1;requestAnimationFrame(()=>{apq=0;if(L)L.apply()})};
+function ir(c,sec,pw){const n=c.sampleRate*sec|0,b=c.createBuffer(1,n,c.sampleRate);for(let k=0;k<1;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,pw)}return b}
 function graph(c){
  const G={c},mk=x=>c['create'+x]();
- G.mix=mk('Gain');G.master=mk('Gain');G.comp=mk('DynamicsCompressor');G.lim=mk('DynamicsCompressor');
+ G.mix=mk('Gain');G.mix.gain.value=.7;G.master=mk('Gain');G.comp=mk('DynamicsCompressor');G.lim=mk('DynamicsCompressor');
  G.comp.threshold.value=-18;G.comp.knee.value=20;G.comp.attack.value=.02;G.comp.release.value=.25;
  G.lim.threshold.value=-1;G.lim.knee.value=0;G.lim.attack.value=.003;G.lim.release.value=.1;
  const bq=(t,f,q)=>{const b=mk('BiquadFilter');b.type=t;b.frequency.value=f;b.Q.value=q||.707;return b},lr=(src,t,f)=>{const a=bq(t,f),b=bq(t,f);src.connect(a);a.connect(b);return b};
  G.me=[bq('lowshelf',100),bq('peaking',1000,.8),bq('highshelf',8000)];G.mix.connect(G.me[0]);G.me[0].connect(G.me[1]);G.me[1].connect(G.me[2]);
  const mbo=mk('Gain'),h1=lr(G.me[2],'highpass',200);G.mbc=[lr(G.me[2],'lowpass',200),lr(h1,'lowpass',3000),lr(h1,'highpass',3000)].map(b=>{const k=mk('DynamicsCompressor');k.threshold.value=-24;k.knee.value=12;k.attack.value=.02;k.release.value=.2;b.connect(k);k.connect(mbo);return k});mbo.connect(G.comp);G.comp.connect(G.lim);G.lim.connect(G.master);
- G.rvG=mk('Gain');G.rvG.connect(G.mix);G.rv=[[.9,2.2],[1.8,2.6],[3.4,2]].map(a=>{const v=mk('Convolver');v.buffer=ir(c,a[0],a[1]);v.connect(G.rvG);return v});
+ G.rvG=mk('Gain');G.rvG.connect(G.mix);G.rv=[[.7,2.2],[1.3,2.6],[2.4,2]].map(a=>{const v=mk('Convolver');v.buffer=ir(c,a[0],a[1]);v.connect(G.rvG);return v});
  G.dl=c.createDelay(1.5);G.dl.delayTime.value=.375;G.fb=mk('Gain');G.fb.gain.value=.35;G.dlG=mk('Gain');
  G.dl.connect(G.fb);G.fb.connect(G.dl);G.dl.connect(G.dlG);G.dlG.connect(G.mix);
  G.lfo=mk('Oscillator');G.lfo.start();
@@ -144,7 +145,7 @@ function graph(c){
   mid.gain.value=.5;iq.gain.value=-1;sd.gain.value=.5;iv.gain.value=-1;
   n.de.connect(n.wi);n.wi.connect(sp);sp.connect(mid,0);sp.connect(mid,1);sp.connect(sd,0);sp.connect(iq,1);iq.connect(sd);sd.connect(n.sw);
   mid.connect(mg,0,0);mid.connect(mg,0,1);n.sw.connect(mg,0,0);n.sw.connect(iv);iv.connect(mg,0,1);n.cp=mk('DynamicsCompressor');n.cp.knee.value=10;n.cp.attack.value=.01;n.cp.release.value=.18;n.dk=mk('Gain');n.sg=mk('Gain');
-  const ws=c.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(3*x)/Math.tanh(3)}ws.curve=cv;ws.oversample='2x';
+  const ws=c.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(3*x)/Math.tanh(3)}ws.curve=cv;ws.oversample='none';
   mg.connect(n.cp);n.cp.connect(n.dk);n.cp.connect(ws);ws.connect(n.sg);n.sg.connect(n.dk);n.dk.connect(n.g);n.g.connect(n.p);n.p.connect(n.sp);n.sp.connect(n.an);n.an.connect(G.mix);
   n.g.connect(n.rs);n.rs.connect(G.rv[0]);n.rt=0;n.g.connect(n.ds);n.ds.connect(G.dl);G.lfo.connect(n.lg);n.lg.connect(n.sp.pan);return n});
  G.apply=()=>{const t=c.currentTime,any=S.some(s=>s.solo);
@@ -154,7 +155,7 @@ function graph(c){
   G.master.gain.value=M.vol;G.me[0].gain.value=M.ml;G.me[1].gain.value=M.mm;G.me[2].gain.value=M.mh;G.mbc.forEach(k=>k.ratio.value=M.mb?2.5:1);G.rvG.gain.value=M.revOn?M.rev*2:0;G.dlG.gain.value=M.dlyOn?M.dly*1.5:0;
   G.comp.ratio.value=M.compOn?2.5:1;G.lim.ratio.value=M.limOn?20:1;G.lfo.frequency.value=.03+M.spd*.22};
  G.apply();return G}
-function ensure(){if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();L=graph(ctx);L.an=ctx.createAnalyser();L.an.fftSize=1024;L.an.smoothingTimeConstant=.82;L.master.connect(L.an);L.an.connect(ctx.destination);const k1=ctx.createBiquadFilter();k1.type='highshelf';k1.frequency.value=1500;k1.gain.value=4;const k2=ctx.createBiquadFilter();k2.type='highpass';k2.frequency.value=38;L.ka=ctx.createAnalyser();L.ka.fftSize=2048;L.master.connect(k1);k1.connect(k2);k2.connect(L.ka)}
+function ensure(){if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});L=graph(ctx);L.an=ctx.createAnalyser();L.an.fftSize=1024;L.an.smoothingTimeConstant=.82;L.master.connect(L.an);L.an.connect(ctx.destination);const k1=ctx.createBiquadFilter();k1.type='highshelf';k1.frequency.value=1500;k1.gain.value=4;const k2=ctx.createBiquadFilter();k2.type='highpass';k2.frequency.value=38;L.ka=ctx.createAnalyser();L.ka.fftSize=2048;L.master.connect(k1);k1.connect(k2);k2.connect(L.ka)}
 /* UI */
 const KD=[['lo','Graves',-12,12,0],['lm','Cuerpo',-12,12,0],['mi','Presen.',-12,12,0],['hi','Aire',-12,12,0],['pan','Pan',-1,1,0],['rev','FX',0,1,.15],['w','Ancho',0,2,1],['cp','Comp',0,1,0],['sa','Satur.',0,1,0]];
 $('#chs').innerHTML=CH.map((d,i)=>`<div class="ch" style="--c:${d[2]}"><div class="nm" data-i="${i}"><b>${d[1]}</b>${d[0]}</div><div class="kn">${KD.map(k=>`<div class="kw"><div class="k" data-i="${i}" data-k="${k[0]}"></div><span>${k[1]}</span></div>`).join('')}</div><button class="rl" data-i="${i}">✨ REAL</button><button class="rt" data-i="${i}">SALA</button><div class="fm"><div class="fd" data-i="${i}"><div class="th"></div></div><div class="mt" data-i="${i}"><i></i></div></div><div class="bt"><button class="m" data-i="${i}">MUTE</button><button class="s" data-i="${i}">SOLO</button></div><div class="fl" id="fl${i}">toca el nombre</div></div>`).join('');
@@ -192,14 +193,18 @@ $('#pl').onclick=()=>playing?pause():play();$('#rs').onclick=()=>seek(0);$('#b5'
 $('#lp').onclick=()=>{loop^=1;$('#lp').classList.toggle('on',!!loop)};$('#sk').onchange=e=>seek(+e.target.value);
 const KF=new Float32Array(2048),lh=[],mb=new Uint8Array(256),fb=new Uint8Array(512),sc=$('#sp').getContext('2d');
 function lvl(an){an.getByteTimeDomainData(mb);let m=0;for(let i=0;i<mb.length;i++)m=Math.max(m,Math.abs(mb[i]-128));return m/128}
-function tick(){requestAnimationFrame(tick);const t=cur();$('#ck').textContent=fmt(t)+' / '+fmt(dur());
- if(!ctx)return;gateTick();if(playing&&document.activeElement!==$('#sk'))$('#sk').value=t;
- if(playing&&t>=dur()){if(loop)seek(0);else{pause();pos=0;if(rec&&!tailT)tailT=setTimeout(recStop,2500)}}
- S.forEach((s,i)=>{s.lv=Math.max(lvl(L.ch[i].an),s.lv*.88);document.querySelector(`.mt[data-i="${i}"]`).style.setProperty('--cut',(1-Math.min(1,s.lv*1.4))*100+'%')});
- M.lv=Math.max(lvl(L.an),M.lv*.88);$('#mm').style.setProperty('--cut',(1-Math.min(1,M.lv*1.3))*100+'%');
- L.ka.getFloatTimeDomainData(KF);let q=0;for(let i=0;i<2048;i++)q+=KF[i]*KF[i];lh.push(q/2048);if(lh.length>180)lh.shift();const ml=lh.reduce((a,b)=>a+b)/lh.length;$('#lu').textContent=ml>1e-9?'≈ '+(-.691+10*Math.log10(ml)).toFixed(1)+' LUFS':'≈ −∞ LUFS';
- L.an.getByteFrequencyData(fb);const cv=$('#sp'),w=cv.width,h=cv.height,n=64,bw=w/n;sc.clearRect(0,0,w,h);
- for(let i=0;i<n;i++){const v=fb[Math.floor(Math.pow(i/n,1.8)*300)+2]/255,bh=Math.max(2,v*h*.95),g=sc.createLinearGradient(0,h-bh,0,h);g.addColorStop(0,'#ff63bd');g.addColorStop(.5,'#49e5ef');g.addColorStop(1,'#2b5be0');sc.fillStyle=g;sc.fillRect(i*bw+1,h-bh,bw-2,bh)}}
+let fr=0,LITE=0,lastCk='';const mts=$$('.mt[data-i]'),mmE=$('#mm'),skE=$('#sk'),ckE=$('#ck'),luE=$('#lu'),cvE=$('#sp'),sg=sc.createLinearGradient(0,0,0,cvE.height);sg.addColorStop(0,'#ff63bd');sg.addColorStop(.5,'#49e5ef');sg.addColorStop(1,'#2b5be0');
+function tick(){requestAnimationFrame(tick);fr++;const t=cur();
+ if(fr%6==0){const k=fmt(t)+' / '+fmt(dur());if(k!=lastCk){lastCk=k;ckE.textContent=k}}
+ if(!ctx)return;gateTick();
+ if(playing){if(fr%6==0&&document.activeElement!==skE)skE.value=t;if(t>=dur()){if(loop)seek(0);else{pause();pos=0;if(rec&&!tailT)tailT=setTimeout(recStop,2500)}}}
+ if(fr%(LITE?12:3))return;
+ S.forEach((s,i)=>{s.lv=s.buf||i==8?Math.max(lvl(L.ch[i].an),s.lv*.88):s.lv*.88;mts[i].style.setProperty('--cut',(1-Math.min(1,s.lv*1.4))*100+'%')});
+ M.lv=Math.max(lvl(L.an),M.lv*.88);mmE.style.setProperty('--cut',(1-Math.min(1,M.lv*1.3))*100+'%');
+ if(fr%12==0){L.ka.getFloatTimeDomainData(KF);let q=0;for(let i=0;i<2048;i++)q+=KF[i]*KF[i];lh.push(q/2048);if(lh.length>15)lh.shift();const ml=lh.reduce((a,b)=>a+b)/lh.length;luE.textContent=ml>1e-9?'≈ '+(-.691+10*Math.log10(ml)).toFixed(1)+' LUFS':'≈ −∞ LUFS'}
+ if(LITE)return;
+ L.an.getByteFrequencyData(fb);const w=cvE.width,h=cvE.height,n=48,bw=w/n;sc.clearRect(0,0,w,h);sc.fillStyle=sg;
+ for(let i=0;i<n;i++){const v=fb[Math.floor(Math.pow(i/n,1.8)*300)+2]/255,bh=Math.max(2,v*h*.95);sc.fillRect(i*bw+1,h-bh,bw-2,bh)}}
 tick();
 /* exportar */
 function wav(b,d){const n=b.length,by=d/8,f=d==32,dl=n*2*by,v=new DataView(new ArrayBuffer(44+dl)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
@@ -233,7 +238,7 @@ async function micOn(){ensure();ctx.resume();if(mic)return true;
 let rp=null,rz=null,rec=0,rch=[[],[]],take=null,tsrc=null,recT0=0,tailT=0;
 function recStart(){ensure();ctx.resume();if(!dur()&&!mic){say('Abre una canción primero (📂 Abrir archivos).');return}
  stopTake();take=null;$('#tk').classList.add('hidden');rch=[[],[]];
- rp=ctx.createScriptProcessor(4096,2,2);rz=ctx.createGain();rz.gain.value=0;
+ rp=ctx.createScriptProcessor(8192,2,2);rz=ctx.createGain();rz.gain.value=0;
  rp.onaudioprocess=e=>{if(rec&&e.playbackTime>=recT0){rch[0].push(new Float32Array(e.inputBuffer.getChannelData(0)));rch[1].push(new Float32Array(e.inputBuffer.getChannelData(1)))}};
  L.master.connect(rp);rp.connect(rz);rz.connect(ctx.destination);
  const was=playing;if(!was&&dur())play();recT0=was?0:(dur()?startAt+pos:0);rec=1;
@@ -277,6 +282,7 @@ function realize(i,on){const s=S[i],r=PR[i],a=AR[i];
 $$('.rl').forEach(b=>b.onclick=()=>realize(+b.dataset.i,!S[+b.dataset.i].real));
 const AR=[[0,.6,1,.22],[0,1.3,0,.12],[0,0,0,.03],[.45,1.1,2,.2],[-.55,1.1,0,.12],[0,1.6,2,.3],[.3,1,1,.15],[0,1.8,2,.35],[0,.5,1,.25]];
 $('#ar').onclick=()=>{AR.forEach((a,i)=>Object.assign(S[i],{pan:a[0],w:a[1],rt:a[2],rev:a[3]}));$$('.k').forEach(e=>e._p&&e._p());$$('.rt').forEach(b=>b._p());apply();say('Espacio acomodado: voz al centro, guitarra a la izquierda, piano a la derecha, cuerdas y pads amplios.')};
+$('#lt').onclick=()=>{LITE^=1;$('#lt').classList.toggle('on',!!LITE);if(LITE)sc.clearRect(0,0,cvE.width,cvE.height);say(LITE?'Modo ligero: sin espectro y medidores lentos, para que la música no se trabe.':'Modo normal.')};
 let Z=1;try{Z=+localStorage.getItem('iamZoom')||1}catch(e){}
 const zset=(z,m)=>{Z=Math.max(.5,Math.min(1.8,z));document.querySelector('.app').style.zoom=Z;try{localStorage.setItem('iamZoom',Z)}catch(e){}if(m)say('Zoom '+Math.round(Z*100)+'%')};
 zset(Z);$('#zm').onclick=()=>zset(Z-.1,1);$('#zp').onclick=()=>zset(Z+.1,1);
