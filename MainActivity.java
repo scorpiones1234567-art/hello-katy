@@ -27,9 +27,11 @@ public class MainActivity extends Activity {
     private static final int SAVE_REQUEST = 4103;
     private static final int MIC_REQUEST = 4104;
     private OutputStream exportStream;
+    private volatile long written = 0;
 
     private class IAMBridge {
         @JavascriptInterface public void createWav(String name) {
+            written = 0;
             runOnUiThread(() -> {
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -42,7 +44,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void writeWavChunk(String base64) {
             try {
                 if (exportStream == null) throw new IllegalStateException("No hay archivo de destino");
-                exportStream.write(Base64.decode(base64, Base64.DEFAULT));
+                byte[] part = Base64.decode(base64, Base64.DEFAULT);
+                exportStream.write(part);
+                written += part.length;
             } catch (Exception e) {
                 closeExport();
                 notifySave(false, "Error escribiendo WAV: " + e.getMessage());
@@ -53,7 +57,7 @@ public class MainActivity extends Activity {
                 if (exportStream == null) throw new IllegalStateException("No se abrió el archivo");
                 exportStream.flush();
                 closeExport();
-                notifySave(true, "WAV guardado correctamente");
+                notifySave(true, String.valueOf(written));
             } catch (Exception e) {
                 closeExport();
                 notifySave(false, "No se pudo terminar el WAV: " + e.getMessage());
