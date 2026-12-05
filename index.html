@@ -117,7 +117,7 @@ html,body{overflow:auto;height:auto}
 <div class="mqr"><span>Virtualizador</span><div class="seg" id="s-vz"></div></div></div>
 <div class="pn" id="eqp" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><b style="color:#7fe9ff">EQ 4 BANDAS · canal:</b><select id="eqc" style="background:#12162f;color:#fff;border:1px solid #5560b8;border-radius:8px;padding:9px"></select><div class="kw"><div class="k" id="k-f0"></div><b></b><span>Graves Hz</span></div><div class="kw"><div class="k" id="k-f1"></div><b></b><span>Cuerpo Hz</span></div><div class="kw"><div class="k" id="k-f2"></div><b></b><span>Presen. Hz</span></div><div class="kw"><div class="k" id="k-f3"></div><b></b><span>Aire Hz</span></div></div>
 <div class="bar"><input id="fi" type="file" accept="audio/*" multiple hidden>
- <button id="op">📂 Abrir archivos</button><button id="rs">⏮ Inicio</button><button id="sv">💾 Guardar mezcla</button><button id="pr" class="go">✨ Presets</button><button id="nt">⚙ Neutro</button><button id="au" class="rec">🎚 GRABAR MOVIMIENTOS</button><button id="auc">🗑 Borrar movimientos</button><button id="ar">🎯 Acomodar espacio</button><button id="mc">🎙 MIC</button><button id="rc" class="rec">● GRABAR MI MEZCLA</button><span id="tk" class="hidden" style="display:contents"><b id="tkt" style="color:#ff8aa0"></b><button id="tkp">▶ Escuchar toma</button><button id="tks" class="go">💾 Guardar toma</button><button id="tkd">🗑 Descartar</button></span><button id="zm">🔍 −</button><button id="zp">🔍 ＋</button><button id="lt">⚡ Ligero</button><button id="cla">🧹 Limpiar todo</button>
+ <button id="op">📂 Abrir archivos</button><button id="rs">⏮ Inicio</button><button id="sv">💾 Guardar mezcla</button><button id="pr" class="go">✨ Presets</button><button id="nt">⚙ Neutro</button><button id="au" class="rec">🎚 GRABAR MOVIMIENTOS</button><button id="auc">🗑 Borrar movimientos</button><button id="ar">🎯 Acomodar espacio</button><button id="mc">🎙 MIC</button><button id="rc" class="rec">● GRABAR MI MEZCLA</button><span id="tk" class="hidden" style="display:contents"><b id="tkt" style="color:#ff8aa0"></b><button id="tkp">▶ Escuchar toma</button><button id="tks" class="go">💾 Guardar toma</button><button id="tkd">🗑 Descartar</button></span><button id="zm">🔍 −</button><button id="zp">🔍 ＋</button><button id="lt">⚡ Ligero</button><button id="av">🔊 Auto volumen</button><button id="cla">🧹 Limpiar todo</button>
  <button id="ex" class="go">⬇ Exportar WAV</button>
  <select id="q"><option value="16-48">16 bit · 48 kHz (compatible)</option><option value="24-48">24 bit · 48 kHz</option><option value="24-96">24 bit · 96 kHz (máx. 4 min)</option><option value="32-48">32 bit float · 48 kHz</option></select><span class="wh">I-A-M · v4dic-b</span></div>
 <div id="st">Abre tus stems: se asignan solos por nombre (voz, batería, bajo…). También puedes tocar el nombre de un canal.</div>
@@ -148,12 +148,12 @@ let apq=0;const apply=()=>{if(apq)return;apq=1;requestAnimationFrame(()=>{apq=0;
 function ir(c,sec,pw){let y=0;const n=c.sampleRate*sec|0,b=c.createBuffer(1,n,c.sampleRate);for(let k=0;k<1;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*(.12+.5*(1-i/n));d[i]=y*1.6*Math.pow(1-i/n,pw)}}return b}
 function graph(c){
  const G={c},mk=x=>c['create'+x]();
- G.mix=mk('Gain');G.mix.gain.value=.7;G.master=mk('Gain');G.comp=mk('DynamicsCompressor');G.lim=mk('DynamicsCompressor');
+ G.mix=mk('Gain');G.mix.gain.value=.9;G.master=mk('Gain');G.comp=mk('DynamicsCompressor');G.lim=mk('DynamicsCompressor');
  G.comp.threshold.value=-18;G.comp.knee.value=20;G.comp.attack.value=.02;G.comp.release.value=.25;
  G.lim.threshold.value=-1;G.lim.knee.value=0;G.lim.attack.value=.003;G.lim.release.value=.1;
  const bq=(t,f,q)=>{const b=mk('BiquadFilter');b.type=t;b.frequency.value=f;b.Q.value=q||.707;return b},lr=(src,t,f)=>{const a=bq(t,f),b=bq(t,f);src.connect(a);a.connect(b);return b};
  G.me=[bq('lowshelf',100),bq('peaking',1000,.8),bq('highshelf',8000)];G.mix.connect(G.me[0]);G.me[0].connect(G.me[1]);G.me[1].connect(G.me[2]);
- const mbo=mk('Gain'),h1=lr(G.me[2],'highpass',200);G.mbc=[lr(G.me[2],'lowpass',200),lr(h1,'lowpass',3000),lr(h1,'highpass',3000)].map(b=>{const k=mk('DynamicsCompressor');k.threshold.value=-24;k.knee.value=12;k.attack.value=.02;k.release.value=.2;b.connect(k);k.connect(mbo);return k});mbo.connect(G.comp);G.vb=mk('Gain');G.vb.gain.value=.7;G.vb.connect(G.lim);G.comp.connect(G.lim);G.eq=EQF10.map(f=>bq('peaking',f,1.4));let pv=G.lim;G.eq.forEach(b=>{pv.connect(b);pv=b});
+ const mbo=mk('Gain'),h1=lr(G.me[2],'highpass',200);G.mbc=[lr(G.me[2],'lowpass',200),lr(h1,'lowpass',3000),lr(h1,'highpass',3000)].map(b=>{const k=mk('DynamicsCompressor');k.threshold.value=-24;k.knee.value=12;k.attack.value=.02;k.release.value=.2;b.connect(k);k.connect(mbo);return k});mbo.connect(G.comp);G.vb=mk('Gain');G.vb.gain.value=.9;G.vb.connect(G.lim);G.comp.connect(G.lim);G.eq=EQF10.map(f=>bq('peaking',f,1.4));let pv=G.lim;G.eq.forEach(b=>{pv.connect(b);pv=b});
  G.bb=bq('lowshelf',90);pv.connect(G.bb);
  const vi=mk('Gain');vi.channelCount=2;vi.channelCountMode='explicit';vi.channelInterpretation='speakers';
  const vs=c.createChannelSplitter(2),vm=c.createChannelMerger(2),vmid=mk('Gain'),viq=mk('Gain'),vsd=mk('Gain'),viv=mk('Gain');G.vw=mk('Gain');
@@ -199,7 +199,7 @@ function knob(el,o,k,mn,mx,df,f){const v=el.nextElementSibling,paint=()=>{const 
  el.ondblclick=()=>{o[k]=df;paint();apply();touch(akey(o,k),o[k])}}
 $$('.kn .k').forEach(el=>{const d=KD.find(k=>k[0]==el.dataset.k);knob(el,S[+el.dataset.i],d[0],d[2],d[3],d[4])});
 const pc=x=>Math.round(x*100)+'%';
-knob($('#k-vol'),M,'vol',0,1.2,.85,pc);knob($('#k-rev'),M,'rev',0,1,.35);knob($('#k-dly'),M,'dly',0,1,.2);
+knob($('#k-vol'),M,'vol',0,2.5,.85,pc);knob($('#k-rev'),M,'rev',0,1,.35);knob($('#k-dly'),M,'dly',0,1,.2);
 const f1=x=>(x>0?'+':'')+x.toFixed(1);knob($('#k-m1'),M,'ml',-6,6,0,f1);knob($('#k-m2'),M,'mm',-6,6,0,f1);knob($('#k-m3'),M,'mh',-6,6,0,f1);
 knob($('#k-thr'),M,'thr',-70,-20,-48);knob($('#k-dep'),M,'dep',0,.4,.1,x=>pc(x/.4));knob($('#k-mov'),M,'mov',0,.4,.12,x=>pc(x/.4));knob($('#k-spd'),M,'spd',0,1,.25,pc);
 $$('.fd').forEach(el=>{const i=+el.dataset.i,th=el.querySelector('.th'),paint=()=>th.style.bottom=`calc(${S[i].f*100}% - 7px)`;paint();
@@ -399,6 +399,11 @@ async function renderAuto(off,G,D){if(!Object.keys(AU).length)return off.startRe
  finally{sv.S.forEach((o,i)=>Object.assign(S[i],o));Object.assign(M,sv.M);sv.e10.forEach((v,j)=>M.e10[j]=v);sv.e5.forEach((v,j)=>M.e5[j]=v);M.e10=M.e10;uiAll()}}
 $('#au').onclick=()=>{arm^=1;latch={};if(arm){abase={};KEYS().forEach(k=>abase[k]=getv(k))}$('#au').classList.toggle('on',!!arm);$('#au').textContent=arm?'■ DETENER MOVIMIENTOS':'🎚 GRABAR MOVIMIENTOS';say(arm?'Listo: pulsa ▶ y mueve la consola. Todo queda grabado y sonará igual al reproducir y al exportar.':'Movimientos guardados en '+Object.keys(AU).length+' controles. Pulsa 💾 Guardar mezcla para conservarlos.')};
 $('#auc').onclick=()=>{AU={};tk={};latch={};say('Movimientos borrados.')};
+$('#av').onclick=()=>{if(!ctx||!playing){say('Pulsa ▶ y deja sonar unos 5 segundos la parte más fuerte; luego pulsa 🔊 Auto volumen.');return}
+ if(lh.length<8){say('Espera unos segundos más para medir.');return}
+ const ml=lh.reduce((a,b)=>a+b)/lh.length,lu=-.691+10*Math.log10(ml+1e-12);if(!isFinite(lu)||lu<-60){say('Todavía no detecto sonido.');return}
+ M.vol=Math.max(.1,Math.min(2.5,M.vol*Math.pow(10,(-14-lu)/20)));const k=$('#k-vol');if(k._p)k._p();apply();
+ say('Volumen ajustado: de '+lu.toFixed(1)+' a cerca de −14 LUFS (como las plataformas). Si suena distorsionado, baja Vol. general.')};
 let Z=1;try{Z=+localStorage.getItem('iamZoom')||1}catch(e){}
 const zset=(z,m)=>{Z=Math.max(.5,Math.min(1.8,z));document.querySelector('.app').style.zoom=Z;try{localStorage.setItem('iamZoom',Z)}catch(e){}if(m)say('Zoom '+Math.round(Z*100)+'%')};
 zset(Z);$('#zm').onclick=()=>zset(Z-.1,1);$('#zp').onclick=()=>zset(Z+.1,1);
